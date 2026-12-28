@@ -30,6 +30,13 @@ else if (Shows)
         <HealthFindingsList Report="Report" Findings="Findings" Scope="State.ActiveScope" SourceParameter="@Descriptor.SourceQueryParameter" Route="@Route" />
     </section>
 }
+else if (HealthPresentation.CouldNotRunCount(Report) is var missed and > 0)
+{
+    @* Without this line an Overview that shows nothing here reads as if every check had run. *@
+    <p class="ms-muted ms-overview-region ms-health-unchecked">
+        @(HealthPresentation.CouldNotRunText(missed)). <a href="@HealthLinks.To(Descriptor.SourceQueryParameter, Route, State.ActiveScope)">See the Health page</a>
+    </p>
+}
 
 @code {
     private ScopedRead<HealthReport> reading = default!;

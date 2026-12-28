@@ -44,8 +44,10 @@
 
         @if (shown.Count == 0)
         {
+            @* Never "nothing to change" while a check that could say otherwise did not run. *@
             <p class="ms-conn-nothing">
-                @(view.FindingsWithheld > 0 ? "Nothing to change among what you are shown." : "Nothing to change.")
+                @(view.UncheckedCount > 0 ? HealthPresentation.CouldNotRunText(view.UncheckedCount) + "."
+                    : view.FindingsWithheld > 0 ? "Nothing to change among what you are shown." : "Nothing to change.")
             </p>
         }
 
@@ -54,9 +56,14 @@
             @CardView(card)
         }
 
-        @if (view.FindingsNote is { Length: > 0 } note)
+        @* One note about the findings themselves: why they were not read, or that some checks could not run. With no card, the line above says the latter. *@
+        @{
+            string? unread = view.FindingsNote is { Length: > 0 } why ? why : null;
+            string? missed = unread is null && shown.Count > 0 && view.UncheckedCount > 0 ? HealthPresentation.CouldNotRunText(view.UncheckedCount) + "." : null;
+        }
+        @if ((unread ?? missed) is { } note)
         {
-            <p class="ms-muted ms-conn-note">@note</p>
+            <p class="ms-muted ms-conn-note @(missed is null ? null : "ms-conn-unchecked")">@note</p>
         }
 
         @if (view.FindingsWithheld > 0)
